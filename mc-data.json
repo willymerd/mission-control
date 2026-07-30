@@ -1,0 +1,248 @@
+{
+  "revenue": 2500000,
+  "priorities": [
+    {
+      "id": 1,
+      "text": "Finalize landing page copy",
+      "done": false
+    },
+    {
+      "id": 2,
+      "text": "Review Q2 metrics",
+      "done": true
+    },
+    {
+      "id": 3,
+      "text": "Deploy MVP to Vercel",
+      "done": false
+    }
+  ],
+  "activities": [
+    {
+      "id": 1771626046994,
+      "text": "Deleted a task",
+      "time": "2026-02-20T22:20:46.994Z"
+    },
+    {
+      "id": 1771626043356,
+      "text": "Deleted a task",
+      "time": "2026-02-20T22:20:43.356Z"
+    },
+    {
+      "id": 1771626040860,
+      "text": "Deleted a task",
+      "time": "2026-02-20T22:20:40.860Z"
+    },
+    {
+      "id": 1771626038359,
+      "text": "Deleted a task",
+      "time": "2026-02-20T22:20:38.359Z"
+    },
+    {
+      "id": 1771626034631,
+      "text": "Moved task to backlog",
+      "time": "2026-02-20T22:20:34.631Z"
+    },
+    {
+      "id": 1771625694254,
+      "text": "Added task to backlog",
+      "time": "2026-02-20T22:14:54.254Z"
+    },
+    {
+      "id": 1771625383757,
+      "text": "Added task to backlog",
+      "time": "2026-02-20T22:09:43.757Z"
+    },
+    {
+      "id": 1771622474597,
+      "text": "Added task to backlog",
+      "time": "2026-02-20T21:21:14.597Z"
+    },
+    {
+      "id": 1771622306702,
+      "text": "Added task to backlog",
+      "time": "2026-02-20T21:18:26.702Z"
+    },
+    {
+      "id": 1771621082715,
+      "text": "Moved task to backlog",
+      "time": "2026-02-20T20:58:02.715Z"
+    },
+    {
+      "id": 1771621075925,
+      "text": "Moved task to progress",
+      "time": "2026-02-20T20:57:55.925Z"
+    },
+    {
+      "id": 1771621047732,
+      "text": "System initialized",
+      "time": "2026-02-20T20:57:27.732Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Setup Database",
+      "desc": "Configure Supabase schema",
+      "column": "backlog",
+      "priority": "high",
+      "date": "2026-02-20T20:57:37.732Z"
+    },
+    {
+      "id": "t2",
+      "title": "Design System",
+      "desc": "Create Figma tokens",
+      "column": "backlog",
+      "priority": "medium",
+      "date": "2026-02-20T20:57:37.732Z"
+    }
+  ],
+  "notes": "# Personal Notes\n\nHalo, ini ujicoba 123 - tes lagiiii\nhai \nhalo\nujicoba lagi \n\n\n",
+  "agents": [
+    {
+      "id": "ag-1",
+      "name": "Atlas",
+      "role": "Data Architect",
+      "status": "online",
+      "model": "Claude 3.5 Sonnet",
+      "lastActive": "2026-02-20T20:56:47.732Z",
+      "desc": "Specializes in database schema design, optimization, and data migration strategies.",
+      "capabilities": [
+        "PostgreSQL",
+        "Prisma",
+        "Redis",
+        "NoSQL",
+        "Query Optimization"
+      ],
+      "activities": [
+        {
+          "time": "2026-02-20T19:57:37.732Z",
+          "text": "Optimized users table indices"
+        }
+      ],
+      "notes": "Consistent performance. Great at finding edge cases in relationships."
+    },
+    {
+      "id": "ag-2",
+      "name": "Nova",
+      "role": "Frontend Specialist",
+      "status": "busy",
+      "model": "GPT-4o",
+      "lastActive": "2026-02-20T20:57:37.732Z",
+      "desc": "Crafts pixel-perfect interfaces with a focus on accessibility and micro-interactions.",
+      "capabilities": [
+        "React",
+        "CSS/Tailwind",
+        "Framer Motion",
+        "A11y",
+        "Figma to Code"
+      ],
+      "activities": [
+        {
+          "time": "2026-02-20T20:55:37.732Z",
+          "text": "Working on Dashboard Chart Component..."
+        }
+      ],
+      "notes": "Currently assigned to the Q3 UI revamp."
+    },
+    {
+      "id": "ag-3",
+      "name": "Cipher",
+      "role": "SecOps Engineer",
+      "status": "offline",
+      "model": "GPT-4 Turbo",
+      "lastActive": "2026-02-18T20:57:37.732Z",
+      "desc": "Audits codebases for security vulnerabilities and enforces best practices.",
+      "capabilities": [
+        "Pen Testing",
+        "Auth implementation",
+        "Dependency Audit",
+        "Rate Limiting"
+      ],
+      "activities": [
+        {
+          "time": "2026-02-18T20:57:37.732Z",
+          "text": "Completed routine dependency audit. No critical issues."
+        }
+      ],
+      "notes": "Runs weekly scans. Boot him up only for major architectural reviews."
+    },
+    {
+      "id": "ag-4",
+      "name": "Echo",
+      "role": "Copywriter & UX Writer",
+      "status": "online",
+      "model": "Claude 3 Opus",
+      "lastActive": "2026-02-20T20:52:37.732Z",
+      "desc": "Drafts compelling marketing copy and clear, concise user interface text.",
+      "capabilities": [
+        "Landing Pages",
+        "Microcopy",
+        "Email Campaigns",
+        "Brand Voice"
+      ],
+      "activities": [
+        {
+          "time": "2026-02-20T16:57:37.732Z",
+          "text": "Drafted 3 variants of the pricing page header."
+        }
+      ],
+      "notes": "Very creative. Needs clear constraints on character limits."
+    }
+  ],
+  "executiveDecisions": [
+    {
+      "id": "dec-1",
+      "date": "2026-02-15T20:57:37.732Z",
+      "question": "Should we migrate from REST to GraphQL for the public API?",
+      "summary": "Decided to stick with REST for now due to complexity overhead. Will implement specific REST endpoints tailored for the new frontend views to solve the over-fetching issue.",
+      "consulted": [
+        "Atlas",
+        "Nova"
+      ]
+    },
+    {
+      "id": "dec-2",
+      "date": "2026-02-08T20:57:37.732Z",
+      "question": "Choice of payment gateway for the SEA region expansion?",
+      "summary": "Selected Midtrans for aggressive local market coverage and Xendit as a standardized fallback.",
+      "consulted": [
+        "Atlas",
+        "Cipher"
+      ]
+    }
+  ],
+  "intelFilters": {
+    "category": "All",
+    "importance": "All"
+  },
+  "intelItems": [
+    {
+      "id": "int-1",
+      "title": "OpenAI announces new o3-mini model",
+      "summary": "A new cost-effective and highly capable reasoning model targeted for developers. Could reduce our API costs by 30% if we migrate.",
+      "link": "https://openai.com/blog",
+      "category": "AI News",
+      "importance": "🔥 hot",
+      "date": "2026-02-19T20:57:37.732Z"
+    },
+    {
+      "id": "int-2",
+      "title": "CRM automation on the rise for SEA SMBs",
+      "summary": "Recent report shows 45% of SMBs in Southeast Asia are looking to adopt AI-driven CRM tools this year.",
+      "link": "",
+      "category": "Industry Trends",
+      "importance": "📌 reference",
+      "date": "2026-02-17T20:57:37.732Z"
+    },
+    {
+      "id": "int-3",
+      "title": "Competitor X launched WhatsApp integration",
+      "summary": "Our main competitor just launched native WhatsApp support. We need to prioritize our extension to stay competitive.",
+      "link": "",
+      "category": "Competitor Watch",
+      "importance": "⚡ notable",
+      "date": "2026-02-18T20:57:37.732Z"
+    }
+  ]
+}

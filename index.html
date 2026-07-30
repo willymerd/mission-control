@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission Control | Bisnix</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #050508;
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.06);
+      --accent: #00D4AA;
+      --accent-glow: rgba(0, 212, 170, 0.2);
+      --text-main: #FFFFFF;
+      --text-muted: #888899;
+      --card-radius: 16px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Classes */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2.5rem;
+      border-radius: 0;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-accent {
+      color: var(--accent);
+    }
+
+    /* Navigation */
+    .tabs {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition);
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* Header Right (Search + Status) */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .search-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      color: white;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+      width: 200px;
+      transition: var(--transition);
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+      width: 250px;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(0, 212, 170, 0.4);
+      }
+
+      70% {
+        box-shadow: 0 0 0 6px rgba(0, 212, 170, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(0, 212, 170, 0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 2.5rem;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeInUp 0.4s ease forwards;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Dashboard: Welcome */
+    .welcome-bar {
+      margin-bottom: 2.5rem;
+    }
+
+    .welcome-bar h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .welcome-bar p {
+      color: var(--text-muted);
+    }
+
+    /* Dashboard: Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .metric-card {
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--accent);
+      opacity: 0.8;
+    }
+
+    .metric-icon {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      opacity: 0.8;
+    }
+
+    .metric-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-trend {
+      font-size: 0.85rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* Dashboard: Lower Section */
+    .dashboard-lower {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .panel {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Feed */
+    .activity-feed {
+      flex-grow: 1;
+      overflow-y: auto;
+      max-height: 400px;
+      padding-right: 0.5rem;
+    }
+
+    .activity-feed::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .activity-feed::-webkit-scrollbar-thumb {
+      background: var(--glass-border);
+      border-radius: 4px;
+    }
+
+    .activity-item {
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-text {
+      font-size: 0.95rem;
+    }
+
+    .activity-time {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-left: 1rem;
+    }
+
+    /* Priorities */
+    .priority-list {
+      list-style: none;
+    }
+
+    .priority-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      border: 1px solid transparent;
+      transition: var(--transition);
+    }
+
+    .priority-item:hover {
+      border-color: var(--glass-border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .priority-checkbox {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .priority-checkbox:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .priority-checkbox:checked::after {
+      content: '✓';
+      position: absolute;
+      color: var(--bg-dark);
+      font-size: 12px;
+      top: -1px;
+      left: 3px;
+      font-weight: bold;
+    }
+
+    .priority-text {
+      flex-grow: 1;
+      outline: none;
+    }
+
+    .priority-text[contenteditable="true"]:focus {
+      border-bottom: 1px solid var(--accent);
+    }
+
+    .priority-item.done .priority-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .btn-add {
+      background: transparent;
+      color: var(--accent);
+      border: 1px dashed var(--accent);
+      padding: 0.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 1rem;
+      transition: var(--transition);
+      font-family: 'Inter';
+    }
+
+    .btn-add:hover {
+      background: var(--accent-glow);
+    }
+
+    /* Kanban */
+    .kanban-board {
+      display: flex;
+      gap: 1.5rem;
+      height: calc(100vh - 200px);
+    }
+
+    .kanban-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: var(--card-radius);
+      padding: 1.5rem;
+      border: 1px solid var(--glass-border);
+    }
+
+    .kanban-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+
+    .task-count {
+      background: var(--glass-bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .task-list {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .task-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .task-list::-webkit-scrollbar-thumb {
+      background: var(--glass-border);
+      border-radius: 4px;
+    }
+
+    .task-card {
+      background: var(--bg-dark);
+      border: 1px solid var(--glass-border);
+      padding: 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .task-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .task-title {
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .task-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .task-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+    }
+
+    .task-date {
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .badge.high {
+      background: rgba(255, 68, 68, 0.1);
+      color: #ff4444;
+    }
+
+    .badge.medium {
+      background: rgba(255, 187, 51, 0.1);
+      color: #ffbb33;
+    }
+
+    .badge.low {
+      background: rgba(0, 200, 81, 0.1);
+      color: #00C851;
+    }
+
+    .task-delete {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .task-card:hover .task-delete {
+      opacity: 1;
+    }
+
+    .task-delete:hover {
+      color: #ff4444;
+    }
+
+    .btn-add-task {
+      margin-top: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: none;
+      padding: 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Inter';
+    }
+
+    .btn-add-task:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Timeline */
+    .timeline-container {
+      position: relative;
+      padding: 2rem 0;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .timeline-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 24px;
+      width: 2px;
+      background: var(--glass-border);
+    }
+
+    .phase {
+      position: relative;
+      padding-left: 4rem;
+      margin-bottom: 3rem;
+    }
+
+    .phase-dot {
+      position: absolute;
+      left: 16px;
+      top: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bg-dark);
+      border: 2px solid var(--text-muted);
+      z-index: 2;
+      transition: var(--transition);
+    }
+
+    .phase.active .phase-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .phase-date {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      display: inline-block;
+    }
+
+    .phase-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .phase-desc {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .milestone-list {
+      list-style: none;
+    }
+
+    .milestone {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .milestone.done {
+      color: var(--text-muted);
+    }
+
+    .milestone-icon {
+      color: var(--text-muted);
+      font-size: 1.2rem;
+    }
+
+    .milestone.done .milestone-icon {
+      color: var(--accent);
+    }
+
+    /* Notes */
+    .notes-container {
+      height: calc(100vh - 200px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--glass-border);
+      margin-bottom: 1rem;
+    }
+
+    .notes-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .notes-textarea {
+      flex-grow: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-family: 'Inter', monospace;
+      font-size: 1rem;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+      padding: 1rem 0;
+    }
+
+    .notes-textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.5;
+    }
+
+    /* Command Center */
+    .agent-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .agent-card {
+      padding: 1.5rem;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .agent-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .agent-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .agent-card:hover::before {
+      opacity: 1;
+    }
+
+    .agent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .agent-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .agent-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .agent-role {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .agent-status {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.25rem 0.6rem;
+      border-radius: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-dot.online {
+      background: #00D4AA;
+      box-shadow: 0 0 8px #00D4AA;
+    }
+
+    .status-dot.busy {
+      background: #FFBB33;
+      box-shadow: 0 0 8px #FFBB33;
+    }
+
+    .status-dot.offline {
+      background: #FF4444;
+    }
+
+    .agent-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .exec-decisions {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .decision-item {
+      padding: 1.25rem;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: var(--transition);
+      border: 1px solid transparent;
+    }
+
+    .decision-item:hover {
+      background: rgba(255, 255, 255, 0.02);
+      border-color: var(--glass-border);
+    }
+
+    .decision-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .decision-question {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .decision-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .decision-summary {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .decision-consulted {
+      font-size: 0.8rem;
+      color: var(--accent);
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    /* Slide-out Panel */
+    .agent-panel-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition);
+    }
+
+    .agent-panel-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .agent-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 450px;
+      height: 100vh;
+      background: var(--bg-dark);
+      border-left: 1px solid var(--glass-border);
+      z-index: 1001;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .agent-panel.active {
+      transform: translateX(0);
+    }
+
+    .panel-top {
+      padding: 2rem;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .panel-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .panel-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .panel-close:hover {
+      color: white;
+    }
+
+    .panel-body {
+      padding: 2rem;
+      overflow-y: auto;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .panel-section-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .agent-desc {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    .capability-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .capability-tag {
+      background: rgba(0, 212, 170, 0.1);
+      color: var(--accent);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(0, 212, 170, 0.2);
+    }
+
+    .panel-footer {
+      padding: 1.5rem 2rem;
+      border-top: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: var(--bg-dark);
+      border: none;
+      padding: 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: 'Inter';
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary:hover {
+      background: #00E6B8;
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: var(--bg-dark);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      padding: 2rem;
+      transform: translateY(20px) scale(0.95);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-overlay.active .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .task-textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--glass-border);
+      color: white;
+      padding: 1rem;
+      border-radius: 8px;
+      min-height: 120px;
+      font-family: 'Inter';
+      font-size: 0.95rem;
+      resize: vertical;
+      margin-bottom: 1.5rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .task-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: 'Inter';
+      font-weight: 500;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Utilities */
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-lower {
+        grid-template-columns: 1fr;
+      }
+
+      .kanban-board {
+        flex-direction: column;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="glass">
+    <div class="brand">
+      <span class="brand-icon">🚀</span>
+      Mission<span class="brand-accent">Control</span>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-target="dashboard">
+        <span>📊</span> Dashboard
+      </button>
+      <button class="tab-btn" data-target="commandCenter">
+        <span>🏢</span> Command Center
+      </button>
+      <button class="tab-btn" data-target="intel">
+        <span>📡</span> Intel
+      </button>
+      <button class="tab-btn" data-target="projects">
+        <span>📋</span> Projects
+      </button>
+      <button class="tab-btn" data-target="timeline">
+        <span>📅</span> Timeline
+      </button>
+      <button class="tab-btn" data-target="notes">
+        <span>📝</span> Notes
+      </button>
+    </nav>
+
+    <div class="header-right">
+      <input type="text" class="search-box" placeholder="Search (Cmd+K)" id="globalSearch">
+      <div class="status-indicator">
+        <div class="dot"></div>
+        System Online
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- DASHBOARD TAB -->
+    <div id="dashboard" class="tab-content active">
+      <div class="welcome-bar">
+        <h1 id="greeting">Good day, Willy</h1>
+        <p id="liveDateTime">Loading time...</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="glass metric-card">
+          <div class="metric-icon">💰</div>
+          <div class="metric-label">Revenue Goal (Mei '26)</div>
+          <div class="metric-value">Rp <span id="metricRevenue">0</span></div>
+          <div class="metric-trend">↑ 12% vs last month</div>
+        </div>
+        <div class="glass metric-card">
+          <div class="metric-icon">🚀</div>
+          <div class="metric-label">Active Projects</div>
+          <div class="metric-value" id="metricProjects">0</div>
+          <div class="metric-trend" style="color: var(--text-muted)">In Development</div>
+        </div>
+        <div class="glass metric-card">
+          <div class="metric-icon">⚡️</div>
+          <div class="metric-label">Tasks Today</div>
+          <div class="metric-value" id="metricTasks">0</div>
+          <div class="metric-trend">2 completed</div>
+        </div>
+        <div class="glass metric-card">
+          <div class="metric-icon">⏳</div>
+          <div class="metric-label">Days to Goal</div>
+          <div class="metric-value" id="metricDays">0</div>
+          <div class="metric-trend" style="color: var(--text-muted)">Tick tock...</div>
+        </div>
+      </div>
+
+      <div class="dashboard-lower">
+        <div class="glass panel">
+          <div class="panel-header">
+            Activity Feed
+            <button style="background:none;border:none;color:var(--text-muted);cursor:pointer;">⋯</button>
+          </div>
+          <div class="activity-feed" id="activityFeed">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="glass panel">
+          <div class="panel-header">
+            Top Priorities
+            <span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);" id="priorityCount">0/0</span>
+          </div>
+          <ul class="priority-list" id="priorityList">
+            <!-- Populated by JS -->
+          </ul>
+          <button class="btn-add" onclick="addPriority()">+ Add Priority</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMAND CENTER TAB -->
+    <div id="commandCenter" class="tab-content">
+      <div class="welcome-bar">
+        <h1>AI Command Center</h1>
+        <p>Manage and dispatch your autonomous workforce</p>
+      </div>
+
+      <div class="agent-grid" id="agentGrid">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="glass panel" style="margin-top: 2.5rem;">
+        <div class="panel-header">
+          Executive Decisions Log
+          <span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">Recent key choices made with
+            AI</span>
+        </div>
+        <div class="exec-decisions" id="execDecisionsList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECTS TAB -->
+    <div id="projects" class="tab-content">
+      <div class="kanban-board">
+        <div class="kanban-column" id="col-backlog">
+          <div class="kanban-header">
+            <span>Backlog</span>
+            <span class="task-count">0</span>
+          </div>
+          <div class="task-list" ondragover="allowDrop(event)" ondrop="drop(event, 'backlog')"></div>
+          <button class="btn-add-task" onclick="addTask('backlog')">+ Add Task</button>
+        </div>
+
+        <div class="kanban-column" id="col-progress">
+          <div class="kanban-header">
+            <span>In Progress</span>
+            <span class="task-count">0</span>
+          </div>
+          <div class="task-list" ondragover="allowDrop(event)" ondrop="drop(event, 'progress')"></div>
+          <button class="btn-add-task" onclick="addTask('progress')">+ Add Task</button>
+        </div>
+
+        <div class="kanban-column" id="col-done">
+          <div class="kanban-header">
+            <span>Done</span>
+            <span class="task-count">0</span>
+          </div>
+          <div class="task-list" ondragover="allowDrop(event)" ondrop="drop(event, 'done')"></div>
+          <button class="btn-add-task" onclick="addTask('done')">+ Add Task</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIMELINE TAB -->
+    <div id="timeline" class="tab-content">
+      <div class="timeline-container" id="roadmapContainer">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- INTEL TAB -->
+    <div id="intel" class="tab-content">
+      <div class="welcome-bar" style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <h1>Intel Hub</h1>
+          <p>Market intelligence, trends, and strategic insights</p>
+        </div>
+        <button class="btn-primary" onclick="openIntelModal()" style="width: auto; padding: 0.75rem 1.5rem;">+ Add
+          Intel</button>
+      </div>
+
+      <div style="margin-bottom: 2.5rem;">
+        <h2
+          style="font-size: 1.2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">
+          Daily Brief (Top Insights)</h2>
+        <div class="metrics-grid" id="intelDailyBrief">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="glass panel">
+        <div class="panel-header" style="margin-bottom: 1rem;">
+          <div>Intel Feed</div>
+          <div style="display: flex; gap: 0.5rem; font-size: 0.85rem;">
+            <select id="filterCategory" onchange="updateIntelFilter()"
+              style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: white; padding: 0.25rem 0.5rem; border-radius: 4px; outline: none; cursor: pointer;">
+              <option value="All">All Categories</option>
+              <option value="AI News">AI News</option>
+              <option value="Industry Trends">Industry Trends</option>
+              <option value="Competitor Watch">Competitor Watch</option>
+              <option value="Opportunities">Opportunities</option>
+            </select>
+            <select id="filterImportance" onchange="updateIntelFilter()"
+              style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: white; padding: 0.25rem 0.5rem; border-radius: 4px; outline: none; cursor: pointer;">
+              <option value="All">All Importance</option>
+              <option value="🔥 hot">🔥 Hot</option>
+              <option value="⚡ notable">⚡ Notable</option>
+              <option value="📌 reference">📌 Reference</option>
+            </select>
+          </div>
+        </div>
+        <div class="intel-list" id="intelList" style="display: grid; grid-template-columns: 1fr; gap: 1rem;">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTES TAB -->
+    <div id="notes" class="tab-content">
+      <div class="glass panel notes-container">
+        <div class="notes-header">
+          <h2>Scratchpad</h2>
+          <div class="notes-meta">
+            <span id="wordCount">0 words</span> •
+            <span id="saveStatus">Saved</span>
+          </div>
+        </div>
+        <textarea class="notes-textarea" id="mainNotes" placeholder="Write markdown notes here..."></textarea>
+      </div>
+    </div>
+  </main>
+
+  <!-- SLIDE OUT PANEL -->
+  <div class="agent-panel-overlay" id="agentPanelOverlay" onclick="closeAgentPanel()"></div>
+  <div class="agent-panel" id="agentPanel">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- TASK MODAL -->
+  <div class="modal-overlay" id="taskModalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="taskModalTitle">Send Task to Agent</h3>
+        <button class="panel-close" onclick="closeTaskModal()">×</button>
+      </div>
+      <textarea class="task-textarea" id="taskInput"
+        placeholder="Describe the task in detail. Include context, constraints, and expected output format..."></textarea>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeTaskModal()">Cancel</button>
+        <button class="btn-primary" style="width: auto; padding: 0.75rem 1.5rem;" onclick="submitTask()">Send Task
+          🚀</button>
+      </div>
+    </div>
+  </div>
+  <!-- INTEL MODAL -->
+  <div class="modal-overlay" id="intelModalOverlay">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Intel</h3>
+        <button class="panel-close" onclick="closeIntelModal()">×</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+        <input type="text" id="intelInputTitle" placeholder="Title..."
+          style="background: rgba(0, 0, 0, 0.3); border: 1px solid var(--glass-border); color: white; padding: 0.75rem; border-radius: 8px; font-family: 'Inter'; width: 100%; outline: none; box-sizing: border-box;" />
+        <textarea id="intelInputSummary" placeholder="Summary..."
+          style="background: rgba(0, 0, 0, 0.3); border: 1px solid var(--glass-border); color: white; padding: 0.75rem; border-radius: 8px; font-family: 'Inter'; width: 100%; min-height: 80px; resize: vertical; outline: none; box-sizing: border-box;"></textarea>
+        <input type="text" id="intelInputLink" placeholder="Source Link (URL)..."
+          style="background: rgba(0, 0, 0, 0.3); border: 1px solid var(--glass-border); color: white; padding: 0.75rem; border-radius: 8px; font-family: 'Inter'; width: 100%; outline: none; box-sizing: border-box;" />
+
+        <div style="display: flex; gap: 1rem;">
+          <div style="flex: 1;">
+            <label
+              style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Category</label>
+            <select id="intelInputCategory"
+              style="background: rgba(0, 0, 0, 0.3); border: 1px solid var(--glass-border); color: white; padding: 0.75rem; border-radius: 8px; font-family: 'Inter'; width: 100%; outline: none; box-sizing: border-box; cursor: pointer;">
+              <option value="AI News">AI News</option>
+              <option value="Industry Trends">Industry Trends</option>
+              <option value="Competitor Watch">Competitor Watch</option>
+              <option value="Opportunities">Opportunities</option>
+            </select>
+          </div>
+          <div style="flex: 1;">
+            <label
+              style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem; display: block;">Importance</label>
+            <select id="intelInputImportance"
+              style="background: rgba(0, 0, 0, 0.3); border: 1px solid var(--glass-border); color: white; padding: 0.75rem; border-radius: 8px; font-family: 'Inter'; width: 100%; outline: none; box-sizing: border-box; cursor: pointer;">
+              <option value="🔥 hot">🔥 Hot</option>
+              <option value="⚡ notable">⚡ Notable</option>
+              <option value="📌 reference">📌 Reference</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeIntelModal()">Cancel</button>
+        <button class="btn-primary" style="width: auto; padding: 0.75rem 1.5rem;" onclick="submitIntel()">Save
+          Intel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- STATE MANAGEMENT ---
+    const API_URL = "http://localhost:8899/mc";
+    const defaultState = {
+      revenue: 2500000,
+      priorities: [
+        { id: 1, text: 'Finalize landing page copy', done: false },
+        { id: 2, text: 'Review Q2 metrics', done: true },
+        { id: 3, text: 'Deploy MVP to Vercel', done: false }
+      ],
+      activities: [
+        { id: Date.now() - 10000, text: 'System initialized', time: new Date(Date.now() - 10000).toISOString() }
+      ],
+      tasks: [
+        { id: 't1', title: 'Setup Database', desc: 'Configure Supabase schema', column: 'backlog', priority: 'high', date: new Date().toISOString() },
+        { id: 't2', title: 'Design System', desc: 'Create Figma tokens', column: 'progress', priority: 'medium', date: new Date().toISOString() }
+      ],
+      notes: '# Personal Notes\n\nStart typing here...',
+      agents: [
+        {
+          id: 'ag-1',
+          name: 'Atlas',
+          role: 'Data Architect',
+          status: 'online', // online, busy, offline
+          model: 'Claude 3.5 Sonnet',
+          lastActive: new Date(Date.now() - 50000).toISOString(),
+          desc: 'Specializes in database schema design, optimization, and data migration strategies.',
+          capabilities: ['PostgreSQL', 'Prisma', 'Redis', 'NoSQL', 'Query Optimization'],
+          activities: [
+            { time: new Date(Date.now() - 3600000).toISOString(), text: 'Optimized users table indices' }
+          ],
+          notes: 'Consistent performance. Great at finding edge cases in relationships.'
+        },
+        {
+          id: 'ag-2',
+          name: 'Nova',
+          role: 'Frontend Specialist',
+          status: 'busy',
+          model: 'GPT-4o',
+          lastActive: new Date().toISOString(),
+          desc: 'Crafts pixel-perfect interfaces with a focus on accessibility and micro-interactions.',
+          capabilities: ['React', 'CSS/Tailwind', 'Framer Motion', 'A11y', 'Figma to Code'],
+          activities: [
+            { time: new Date(Date.now() - 120000).toISOString(), text: 'Working on Dashboard Chart Component...' }
+          ],
+          notes: 'Currently assigned to the Q3 UI revamp.'
+        },
+        {
+          id: 'ag-3',
+          name: 'Cipher',
+          role: 'SecOps Engineer',
+          status: 'offline',
+          model: 'GPT-4 Turbo',
+          lastActive: new Date(Date.now() - 86400000 * 2).toISOString(),
+          desc: 'Audits codebases for security vulnerabilities and enforces best practices.',
+          capabilities: ['Pen Testing', 'Auth implementation', 'Dependency Audit', 'Rate Limiting'],
+          activities: [
+            { time: new Date(Date.now() - 86400000 * 2).toISOString(), text: 'Completed routine dependency audit. No critical issues.' }
+          ],
+          notes: 'Runs weekly scans. Boot him up only for major architectural reviews.'
+        },
+        {
+          id: 'ag-4',
+          name: 'Echo',
+          role: 'Copywriter & UX Writer',
+          status: 'online',
+          model: 'Claude 3 Opus',
+          lastActive: new Date(Date.now() - 300000).toISOString(),
+          desc: 'Drafts compelling marketing copy and clear, concise user interface text.',
+          capabilities: ['Landing Pages', 'Microcopy', 'Email Campaigns', 'Brand Voice'],
+          activities: [
+            { time: new Date(Date.now() - 3600000 * 4).toISOString(), text: 'Drafted 3 variants of the pricing page header.' }
+          ],
+          notes: 'Very creative. Needs clear constraints on character limits.'
+        }
+      ],
+      executiveDecisions: [
+        {
+          id: 'dec-1',
+          date: new Date(Date.now() - 86400000 * 5).toISOString(),
+          question: 'Should we migrate from REST to GraphQL for the public API?',
+          summary: 'Decided to stick with REST for now due to complexity overhead. Will implement specific REST endpoints tailored for the new frontend views to solve the over-fetching issue.',
+          consulted: ['Atlas', 'Nova']
+        },
+        {
+          id: 'dec-2',
+          date: new Date(Date.now() - 86400000 * 12).toISOString(),
+          question: 'Choice of payment gateway for the SEA region expansion?',
+          summary: 'Selected Midtrans for aggressive local market coverage and Xendit as a standardized fallback.',
+          consulted: ['Atlas', 'Cipher']
+        }
+      ],
+      intelFilters: { category: 'All', importance: 'All' },
+      intelItems: [
+        {
+          id: 'int-1',
+          title: 'OpenAI announces new o3-mini model',
+          summary: 'A new cost-effective and highly capable reasoning model targeted for developers. Could reduce our API costs by 30% if we migrate.',
+          link: 'https://openai.com/blog',
+          category: 'AI News',
+          importance: '🔥 hot',
+          date: new Date(Date.now() - 86400000).toISOString()
+        },
+        {
+          id: 'int-2',
+          title: 'CRM automation on the rise for SEA SMBs',
+          summary: 'Recent report shows 45% of SMBs in Southeast Asia are looking to adopt AI-driven CRM tools this year.',
+          link: '',
+          category: 'Industry Trends',
+          importance: '📌 reference',
+          date: new Date(Date.now() - 86400000 * 3).toISOString()
+        },
+        {
+          id: 'int-3',
+          title: 'Competitor X launched WhatsApp integration',
+          summary: 'Our main competitor just launched native WhatsApp support. We need to prioritize our extension to stay competitive.',
+          link: '',
+          category: 'Competitor Watch',
+          importance: '⚡ notable',
+          date: new Date(Date.now() - 86400000 * 2).toISOString()
+        }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('missionControlState')) || defaultState;
+    if (!state.intelItems) state.intelItems = defaultState.intelItems;
+    if (!state.intelFilters) state.intelFilters = defaultState.intelFilters;
+
+    async function saveState() {
+      localStorage.setItem('missionControlState', JSON.stringify(state));
+      updateDashboardMetrics();
+      try {
+        await fetch(`${API_URL}/data`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+      } catch (err) {
+        // Silent fail, don't block UI
+      }
+    }
+
+    // --- TAB NAVIGATION ---
+    const tabs = document.querySelectorAll('.tab-btn');
+    const contents = document.querySelectorAll('.tab-content');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        contents.forEach(c => c.classList.remove('active'));
+
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.target).classList.add('active');
+      });
+    });
+
+    // --- KEYBOARD SHORTCUTS ---
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        document.getElementById('globalSearch').focus();
+      }
+    });
+
+    // --- DASHBOARD LOGIC ---
+    function updateDateTime() {
+      const now = new Date();
+
+      // Greeting
+      const hour = now.getHours();
+      let greeting = 'Good evening';
+      if (hour < 12) greeting = 'Good morning';
+      else if (hour < 17) greeting = 'Good afternoon';
+      document.getElementById('greeting').textContent = `${greeting}, Willy`;
+
+      // Time format
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+      document.getElementById('liveDateTime').textContent = now.toLocaleDateString('en-US', options);
+
+      // Days to goal
+      const targetDate = new Date('2026-05-01');
+      const diffTime = Math.abs(targetDate - now);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      document.getElementById('metricDays').textContent = diffDays;
+    }
+
+    function formatRupiah(number) {
+      return new Intl.NumberFormat('id-ID').format(number);
+    }
+
+    function renderPriorities() {
+      const list = document.getElementById('priorityList');
+      list.innerHTML = '';
+      let doneCount = 0;
+
+      state.priorities.forEach((p, index) => {
+        if (p.done) doneCount++;
+        const li = document.createElement('li');
+        li.className = `priority-item ${p.done ? 'done' : ''}`;
+        li.innerHTML = `
+          <input type="checkbox" class="priority-checkbox" ${p.done ? 'checked' : ''} onchange="togglePriority(${index})">
+          <div class="priority-text" contenteditable="true" onblur="updatePriorityText(${index}, this.innerText)">${p.text}</div>
+          <button style="background:none;border:none;color:var(--text-muted);cursor:pointer" onclick="deletePriority(${index})">×</button>
+        `;
+        list.appendChild(li);
+      });
+
+      document.getElementById('priorityCount').textContent = `${doneCount}/${state.priorities.length} Done`;
+    }
+
+    function addPriority() {
+      state.priorities.push({ id: Date.now(), text: 'New Priority', done: false });
+      logActivity('Added new priority');
+      saveState();
+      renderPriorities();
+    }
+
+    window.togglePriority = function (index) {
+      state.priorities[index].done = !state.priorities[index].done;
+      saveState();
+      renderPriorities();
+    };
+
+    window.updatePriorityText = function (index, text) {
+      state.priorities[index].text = text;
+      saveState();
+    };
+
+    window.deletePriority = function (index) {
+      state.priorities.splice(index, 1);
+      logActivity('Deleted a priority');
+      saveState();
+      renderPriorities();
+    };
+
+    function logActivity(text) {
+      state.activities.unshift({ id: Date.now(), text, time: new Date().toISOString() });
+      if (state.activities.length > 50) state.activities.pop();
+      saveState();
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const feed = document.getElementById('activityFeed');
+      feed.innerHTML = '';
+      state.activities.forEach(a => {
+        const d = new Date(a.time);
+        const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        feed.innerHTML += `
+          <div class="activity-item">
+            <span class="activity-text">${a.text}</span>
+            <span class="activity-time">${timeStr}</span>
+          </div>
+        `;
+      });
+    }
+
+    // --- KANBAN LOGIC ---
+    function renderKanban() {
+      ['backlog', 'progress', 'done'].forEach(col => {
+        const tasks = state.tasks.filter(t => t.column === col);
+        const container = document.querySelector(`#col-${col} .task-list`);
+        document.querySelector(`#col-${col} .task-count`).textContent = tasks.length;
+
+        container.innerHTML = '';
+        tasks.forEach(t => {
+          const d = new Date(t.date).toLocaleDateString([], { month: 'short', day: 'numeric' });
+          container.innerHTML += `
+            <div class="task-card" draggable="true" ondragstart="drag(event, '${t.id}')">
+              <button class="task-delete" onclick="deleteTask('${t.id}')">×</button>
+              <div class="task-title" contenteditable="true" onblur="updateTaskTitle('${t.id}', this.innerText)">${t.title}</div>
+              <div class="task-desc" contenteditable="true" onblur="updateTaskDesc('${t.id}', this.innerText)">${t.desc}</div>
+              <div class="task-meta">
+                <span class="badge ${t.priority}" onclick="togglePriorityBadge('${t.id}')">${t.priority}</span>
+                <span class="task-date">${d}</span>
+              </div>
+            </div>
+          `;
+        });
+      });
+    }
+
+    window.addTask = function (column) {
+      const newTask = {
+        id: 't' + Date.now(),
+        title: 'New Task',
+        desc: 'Task description...',
+        column: column,
+        priority: 'low',
+        date: new Date().toISOString()
+      };
+      state.tasks.push(newTask);
+      logActivity(`Added task to ${column}`);
+      saveState();
+      renderKanban();
+    };
+
+    window.deleteTask = function (id) {
+      if (confirm('Delete this task?')) {
+        state.tasks = state.tasks.filter(t => t.id !== id);
+        logActivity('Deleted a task');
+        saveState();
+        renderKanban();
+      }
+    };
+
+    window.updateTaskTitle = function (id, title) {
+      const task = state.tasks.find(t => t.id === id);
+      if (task) { task.title = title; saveState(); }
+    };
+
+    window.updateTaskDesc = function (id, desc) {
+      const task = state.tasks.find(t => t.id === id);
+      if (task) { task.desc = desc; saveState(); }
+    };
+
+    window.togglePriorityBadge = function (id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (task) {
+        const p = ['low', 'medium', 'high'];
+        let idx = p.indexOf(task.priority);
+        task.priority = p[(idx + 1) % p.length];
+        saveState();
+        renderKanban();
+      }
+    };
+
+    // Drag & Drop
+    window.drag = function (ev, id) { ev.dataTransfer.setData("text", id); };
+    window.allowDrop = function (ev) { ev.preventDefault(); };
+    window.drop = function (ev, column) {
+      ev.preventDefault();
+      const id = ev.dataTransfer.getData("text");
+      const task = state.tasks.find(t => t.id === id);
+      if (task && task.column !== column) {
+        task.column = column;
+        logActivity(`Moved task to ${column}`);
+        saveState();
+        renderKanban();
+      }
+    };
+
+    function updateDashboardMetrics() {
+      document.getElementById('metricRevenue').textContent = formatRupiah(state.revenue);
+      document.getElementById('metricProjects').textContent = state.tasks.filter(t => t.column !== 'done').length;
+      document.getElementById('metricTasks').textContent = state.tasks.filter(t => new Date(t.date).toDateString() === new Date().toDateString()).length;
+    }
+
+    // --- TIMELINE LOGIC ---
+    const roadmapConfig = [
+      {
+        id: 'phase1',
+        title: 'Foundation Setup',
+        dateRange: 'Jan - Feb 2026',
+        desc: 'Establishing the core business infrastructure and initial product MVP.',
+        active: false,
+        milestones: [
+          { text: 'Finalize brand identity', done: true },
+          { text: 'Register legal entity', done: true },
+          { text: 'Launch v1 of dashboard', done: true }
+        ]
+      },
+      {
+        id: 'phase2',
+        title: 'Customer Acquisition',
+        dateRange: 'Mar - Apr 2026',
+        desc: 'Focusing on marketing, outbound sales, and achieving the first MRR milestones.',
+        active: true,
+        milestones: [
+          { text: 'Launch outbound campaign', done: true },
+          { text: 'Onboard first 10 paying users', done: false },
+          { text: 'Hit Rp 5.000.000 MRR', done: false }
+        ]
+      },
+      {
+        id: 'phase3',
+        title: 'Scaling Operations',
+        dateRange: 'May 2026 +',
+        desc: 'Automating processes and scaling infrastructure to reach main business goals.',
+        active: false,
+        milestones: [
+          { text: 'Automate marketing funnel', done: false },
+          { text: 'Hire virtual assistant', done: false },
+          { text: 'Reach target Rp 10.000.000', done: false }
+        ]
+      }
+    ];
+
+    function renderTimeline() {
+      const container = document.getElementById('roadmapContainer');
+      container.innerHTML = '';
+
+      roadmapConfig.forEach(phase => {
+        const milestonesHTML = phase.milestones.map(m => `
+          <li class="milestone ${m.done ? 'done' : ''}">
+            <span class="milestone-icon">${m.done ? '✓' : '○'}</span>
+            ${m.text}
+          </li>
+        `).join('');
+
+        container.innerHTML += `
+          <div class="phase ${phase.active ? 'active' : ''}">
+            <div class="phase-dot"></div>
+            <div class="phase-date">${phase.dateRange}</div>
+            <h3 class="phase-title">${phase.title}</h3>
+            <p class="phase-desc">${phase.desc}</p>
+            <ul class="milestone-list">
+              ${milestonesHTML}
+            </ul>
+          </div>
+        `;
+      });
+    }
+
+    // --- NOTES LOGIC ---
+    const notesArea = document.getElementById('mainNotes');
+    const wordCountDisplay = document.getElementById('wordCount');
+    const saveStatus = document.getElementById('saveStatus');
+    let saveTimeout;
+
+    notesArea.value = state.notes;
+    updateNotesMeta();
+
+    notesArea.addEventListener('input', () => {
+      saveStatus.textContent = 'Saving...';
+      updateNotesMeta();
+
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        state.notes = notesArea.value;
+        saveState();
+        saveStatus.textContent = 'Saved';
+      }, 1000);
+    });
+
+    function updateNotesMeta() {
+      const words = notesArea.value.trim() === '' ? 0 : notesArea.value.trim().split(/\s+/).length;
+      wordCountDisplay.textContent = `${words} words`;
+    }
+
+    // --- COMMAND CENTER LOGIC ---
+    let activeAgentId = null;
+
+    function formatTimeAgo(dateString) {
+      const date = new Date(dateString);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMins / 60);
+      const diffDays = Math.floor(diffHours / 24);
+
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `${diffMins}m ago`;
+      if (diffHours < 24) return `${diffHours}h ago`;
+      if (diffDays === 1) return 'Yesterday';
+      return `${diffDays}d ago`;
+    }
+
+    function renderAgents() {
+      const grid = document.getElementById('agentGrid');
+      grid.innerHTML = '';
+
+      state.agents.forEach(agent => {
+        const lastActiveStr = formatTimeAgo(agent.lastActive);
+
+        grid.innerHTML += `
+          <div class="glass agent-card" onclick="openAgentPanel('${agent.id}')">
+            <div class="agent-header">
+              <div class="agent-title-group">
+                <div class="agent-name">
+                  ${agent.name}
+                  <div class="status-dot ${agent.status}"></div>
+                </div>
+                <div class="agent-role">${agent.role}</div>
+              </div>
+              <div class="agent-status">
+                <span style="text-transform: capitalize;">${agent.status}</span>
+              </div>
+            </div>
+            
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+              ${agent.desc}
+            </p>
+            
+            <div class="agent-meta">
+              <span>🤖 ${agent.model}</span>
+              <span>🕒 ${lastActiveStr}</span>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function renderExecutiveDecisions() {
+      const list = document.getElementById('execDecisionsList');
+      list.innerHTML = '';
+
+      state.executiveDecisions.forEach(dec => {
+        const dateStr = new Date(dec.date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        const consultedStr = dec.consulted.join(', ');
+
+        list.innerHTML += `
+          <div class="decision-item">
+            <div class="decision-header">
+              <div class="decision-question">🤔 ${dec.question}</div>
+              <div class="decision-date">${dateStr}</div>
+            </div>
+            <div class="decision-summary">${dec.summary}</div>
+            <div class="decision-consulted">
+               🤝 Consulted: ${consultedStr}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    window.openAgentPanel = function (agentId) {
+      const agent = state.agents.find(a => a.id === agentId);
+      if (!agent) return;
+
+      activeAgentId = agentId;
+      const panel = document.getElementById('agentPanel');
+      const overlay = document.getElementById('agentPanelOverlay');
+
+      const capabilitiesHTML = agent.capabilities.map(c => `<span class="capability-tag">${c}</span>`).join('');
+
+      const activitiesHTML = agent.activities.map(a => {
+        const timeStr = formatTimeAgo(a.time);
+        return `
+          <div style="padding-bottom: 1rem; border-bottom: 1px solid var(--glass-border); margin-bottom: 1rem; font-size: 0.9rem;">
+            <div style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.25rem;">${timeStr}</div>
+            <div style="color: var(--text-main); line-height: 1.5;">${a.text}</div>
+          </div>
+        `;
+      }).join('');
+
+      panel.innerHTML = `
+        <div class="panel-top">
+          <div class="panel-title-group">
+            <h2 style="font-weight: 600; font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+              ${agent.name}
+              <div class="status-dot ${agent.status}"></div>
+            </h2>
+            <div class="agent-role" style="font-size: 0.9rem;">${agent.role}</div>
+          </div>
+          <button class="panel-close" onclick="closeAgentPanel()">×</button>
+        </div>
+        
+        <div class="panel-body">
+          <div>
+            <div class="panel-section-title">Identity & Profile</div>
+            <div class="agent-desc">${agent.desc}</div>
+            <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+               Model: <span style="color: var(--text-main);">${agent.model}</span>
+            </div>
+          </div>
+          
+          <div>
+            <div class="panel-section-title">Core Capabilities</div>
+            <div class="capability-list">
+              ${capabilitiesHTML}
+            </div>
+          </div>
+
+          <div>
+             <div class="panel-section-title">Performance Notes</div>
+             <div style="font-size: 0.9rem; font-style: italic; color: var(--text-muted); background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 8px; border-left: 2px solid var(--accent);">
+               "${agent.notes}"
+             </div>
+          </div>
+          
+          <div>
+            <div class="panel-section-title">Recent Activity Log</div>
+            <div>
+              ${activitiesHTML || '<div style="color: var(--text-muted); font-style: italic; font-size: 0.9rem;">No recent activity</div>'}
+            </div>
+          </div>
+        </div>
+        
+        <div class="panel-footer">
+           <button class="btn-primary" onclick="openTaskModal()">🚀 Send Task Assignment</button>
+        </div>
+      `;
+
+      overlay.classList.add('active');
+      panel.classList.add('active');
+    };
+
+    window.closeAgentPanel = function () {
+      document.getElementById('agentPanel').classList.remove('active');
+      document.getElementById('agentPanelOverlay').classList.remove('active');
+      activeAgentId = null;
+    };
+
+    window.openTaskModal = function () {
+      if (!activeAgentId) return;
+      const agent = state.agents.find(a => a.id === activeAgentId);
+      document.getElementById('taskModalTitle').textContent = `Send Task to ${agent.name}`;
+      document.getElementById('taskInput').value = '';
+      document.getElementById('taskModalOverlay').classList.add('active');
+    };
+
+    window.closeTaskModal = function () {
+      document.getElementById('taskModalOverlay').classList.remove('active');
+    };
+
+    window.submitTask = function () {
+      if (!activeAgentId) return;
+      const input = document.getElementById('taskInput').value.trim();
+      if (!input) return;
+
+      const agentIndex = state.agents.findIndex(a => a.id === activeAgentId);
+      if (agentIndex > -1) {
+        state.agents[agentIndex].activities.unshift({
+          time: new Date().toISOString(),
+          text: `🎯 Received Task: "${input}"`
+        });
+        // Keep max 10 activities per agent for demo
+        if (state.agents[agentIndex].activities.length > 10) {
+          state.agents[agentIndex].activities.pop();
+        }
+
+        state.agents[agentIndex].status = 'busy';
+        state.agents[agentIndex].lastActive = new Date().toISOString();
+
+        logActivity(`Assigned task to agent ${state.agents[agentIndex].name}`);
+        saveState();
+
+        // Re-render views to reflect the updated state
+        renderAgents();
+
+        // Re-open panel so it shows the new activity
+        openAgentPanel(activeAgentId);
+      }
+
+      closeTaskModal();
+    };
+    // --- INTEL LOGIC ---
+    function renderIntel() {
+      document.getElementById('filterCategory').value = state.intelFilters.category;
+      document.getElementById('filterImportance').value = state.intelFilters.importance;
+
+      renderIntelDailyBrief();
+      renderIntelList();
+    }
+
+    function renderIntelDailyBrief() {
+      const container = document.getElementById('intelDailyBrief');
+      container.innerHTML = '';
+
+      const sorted = [...state.intelItems].sort((a, b) => new Date(b.date) - new Date(a.date));
+      const hotItems = sorted.filter(i => i.importance === '🔥 hot');
+      const otherItems = sorted.filter(i => i.importance !== '🔥 hot');
+      const briefItems = [...hotItems, ...otherItems].slice(0, 3);
+
+      if (briefItems.length === 0) {
+        container.innerHTML = '<div style="color: var(--text-muted);">No intel available.</div>';
+        return;
+      }
+
+      briefItems.forEach(item => {
+        container.innerHTML += `
+          <div class="glass metric-card" style="display: flex; flex-direction: column; gap: 0.5rem; justify-content: space-between;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">${item.category}</div>
+              <div style="font-size: 0.85rem; background: rgba(255,255,255,0.05); padding: 0.2rem 0.6rem; border-radius: 12px;">${item.importance}</div>
+            </div>
+            <div style="font-weight: 600; font-size: 1.1rem; margin-top: 0.5rem; color: white;">${item.title}</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 0.5rem; flex-grow: 1;">${item.summary}</div>
+            <div style="margin-top: 1rem; border-top: 1px solid var(--glass-border); padding-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+              <span style="color: var(--text-muted);">${new Date(item.date).toLocaleDateString()}</span>
+              ${item.link ? `<a href="${item.link}" target="_blank" style="color: var(--accent); text-decoration: none;">Source ↗</a>` : '<div></div>'}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    window.updateIntelFilter = function () {
+      state.intelFilters.category = document.getElementById('filterCategory').value;
+      state.intelFilters.importance = document.getElementById('filterImportance').value;
+      saveState();
+      renderIntelList();
+    };
+
+    function renderIntelList() {
+      const list = document.getElementById('intelList');
+      list.innerHTML = '';
+
+      const filtered = state.intelItems.filter(item => {
+        const filterCat = state.intelFilters.category;
+        const filterImp = state.intelFilters.importance;
+        if (filterCat !== 'All' && item.category !== filterCat) return false;
+        if (filterImp !== 'All' && item.importance !== filterImp) return false;
+        return true;
+      }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div style="color: var(--text-muted); padding: 2rem; text-align: center;">No intel found for these criteria.</div>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        const dStr = new Date(item.date).toLocaleDateString();
+        list.innerHTML += `
+          <div style="padding: 1.25rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-radius: 12px; display: flex; flex-direction: column; gap: 0.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div style="font-weight: 600; font-size: 1.05rem; color: white;">${item.title}</div>
+              <button style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem;" onclick="deleteIntel('${item.id}')">×</button>
+            </div>
+            <div style="display: flex; gap: 0.5rem; font-size: 0.8rem;">
+              <span style="color: var(--text-muted);">[${item.category}]</span>
+              <span>${item.importance}</span>
+            </div>
+            <div style="font-size: 0.95rem; color: var(--text-muted); line-height: 1.5; margin-top: 0.25rem;">${item.summary}</div>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; margin-top: 0.5rem;">
+              <span style="color: var(--text-muted);">${dStr}</span>
+              ${item.link ? `<a href="${item.link}" target="_blank" style="color: var(--accent); text-decoration: none;">View Source ↗</a>` : '<div></div>'}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    window.openIntelModal = function () {
+      document.getElementById('intelInputTitle').value = '';
+      document.getElementById('intelInputSummary').value = '';
+      document.getElementById('intelInputLink').value = '';
+      document.getElementById('intelInputCategory').value = 'AI News';
+      document.getElementById('intelInputImportance').value = '🔥 hot';
+      document.getElementById('intelModalOverlay').classList.add('active');
+    };
+
+    window.closeIntelModal = function () {
+      document.getElementById('intelModalOverlay').classList.remove('active');
+    };
+
+    window.submitIntel = function () {
+      const title = document.getElementById('intelInputTitle').value.trim();
+      const summary = document.getElementById('intelInputSummary').value.trim();
+      const link = document.getElementById('intelInputLink').value.trim();
+      const category = document.getElementById('intelInputCategory').value;
+      const importance = document.getElementById('intelInputImportance').value;
+
+      if (!title || !summary) return;
+
+      state.intelItems.unshift({
+        id: 'int-' + Date.now(),
+        title,
+        summary,
+        link,
+        category,
+        importance,
+        date: new Date().toISOString()
+      });
+
+      logActivity('Added new intel: ' + title);
+      saveState();
+      renderIntel();
+      closeIntelModal();
+    };
+
+    window.deleteIntel = function (id) {
+      if (confirm('Delete this intel item?')) {
+        state.intelItems = state.intelItems.filter(i => i.id !== id);
+        saveState();
+        renderIntel();
+      }
+    };
+
+    // --- INITIALIZATION ---
+    async function init() {
+      try {
+        const response = await fetch(`${API_URL}/data`);
+        const serverData = await response.json();
+        if (serverData && Object.keys(serverData).length > 0) {
+          state = serverData;
+        }
+      } catch (err) {
+        // If server unreachable, do nothing
+      }
+
+      updateDateTime();
+      setInterval(updateDateTime, 60000); // update every minute
+
+      renderPriorities();
+      renderFeed();
+      renderKanban();
+      renderTimeline();
+      updateDashboardMetrics();
+      renderAgents();
+      renderExecutiveDecisions();
+      renderIntel();
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
